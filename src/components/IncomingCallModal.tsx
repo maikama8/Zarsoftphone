@@ -88,46 +88,33 @@ export default function IncomingCallModal() {
   }
 
   return (
-    /* Compact notification banner at the bottom of the window */
     <div className="absolute bottom-0 left-0 right-0 z-50 p-2 animate-slide-up">
-      <div className="flex items-center gap-2 rounded-macos-lg px-3 py-2 shadow-macos-lg border border-macos-separator surface-panel">
-        {/* Pulsing avatar */}
-        <div className="relative flex-shrink-0">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-macos-accent-blue to-blue-700 flex items-center justify-center">
-            <span className="text-sm font-semibold text-white">
-              {displayName.charAt(0).toUpperCase()}
-            </span>
-          </div>
-          <div className="absolute inset-0 rounded-full bg-macos-accent-blue opacity-30 animate-pulse" />
-        </div>
-
-        {/* Info */}
+      <div className="hs-incoming">
+        <span className="hs-led flex-shrink-0" data-tone="busy" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] text-macos-text-quaternary leading-none mb-0.5">Incoming call</div>
-          <div className="text-xs font-semibold text-macos-text-primary truncate leading-tight">
+          <div className="hs-miss-title">Incoming call</div>
+          <div className="text-[13px] font-semibold text-[#e9ebe7] truncate leading-tight">
             {displayName}
           </div>
           {contact?.name && (
-            <div className="text-[10px] text-macos-text-quaternary truncate leading-none">
+            <div className="text-[10px] text-[#9dc0ad] truncate leading-none font-mono">
               {incomingCall.remoteNumber}
             </div>
           )}
         </div>
-
-        {/* Decline */}
         <button
           onClick={handleReject}
-          className="p-1.5 rounded-full bg-macos-accent-red hover:bg-opacity-90 text-white transition-all flex-shrink-0"
+          className="hs-round hs-round-hang"
           title="Decline"
+          aria-label="Decline"
         >
           <PhoneOff size={14} />
         </button>
-
-        {/* Answer */}
         <button
           onClick={handleAnswer}
-          className="p-1.5 rounded-full bg-macos-accent-green hover:bg-opacity-90 text-white transition-all flex-shrink-0 animate-pulse"
+          className="hs-round hs-round-call"
           title="Answer"
+          aria-label="Answer"
         >
           <Phone size={14} />
         </button>

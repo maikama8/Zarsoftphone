@@ -33,7 +33,7 @@ export default {
           separator: 'rgb(var(--separator) / <alpha-value>)',
           overlay: 'rgba(0, 0, 0, 0.4)',
         },
-        // Brand blue (matches the Z app icon)
+        // Handset LED green
         brand: {
           light: 'rgb(var(--brand-light) / <alpha-value>)',
           DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
@@ -41,7 +41,8 @@ export default {
         },
       },
       fontFamily: {
-        'sf-pro': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'system-ui', 'sans-serif'],
+        'sf-pro': ['"Avenir Next"', 'Futura', '"Trebuchet MS"', 'sans-serif'],
+        lcd: ['"SF Mono"', 'Menlo', '"DejaVu Sans Mono"', 'monospace'],
       },
       borderRadius: {
         'macos': '8px',
@@ -52,8 +53,8 @@ export default {
         'macos': '0 2px 10px rgba(0, 0, 0, 0.15)',
         'macos-lg': '0 8px 30px rgba(0, 0, 0, 0.25)',
         'macos-xl': '0 20px 60px rgba(0, 0, 0, 0.35)',
-        'brand': '0 6px 20px -4px rgb(var(--brand) / 0.5)',
-        'brand-sm': '0 3px 10px -2px rgb(var(--brand) / 0.45)',
+        'brand': '0 3px 10px rgba(0, 0, 0, 0.45)',
+        'brand-sm': '0 2px 0 #0d3527',
       },
       backdropBlur: {
         'macos': '40px',

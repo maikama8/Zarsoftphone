@@ -4,17 +4,22 @@ import { useStore } from '../store'
 import clsx from 'clsx'
 import Logo from './Logo'
 
+function ledTone(state?: string) {
+  if (state === 'registered') return 'on'
+  if (state === 'registering') return 'busy'
+  if (state === 'failed') return 'fail'
+  return 'off'
+}
+
+function ledLabel(state?: string) {
+  if (state === 'registered') return 'Registered'
+  if (state === 'registering') return 'Registering'
+  if (state === 'failed') return 'Failed'
+  return 'Offline'
+}
+
 function StatusDot({ state }: { state?: string }) {
-  return (
-    <span
-      className={clsx('inline-block w-2 h-2 rounded-full flex-shrink-0', {
-        'bg-macos-accent-green': state === 'registered',
-        'bg-macos-accent-yellow animate-pulse': state === 'registering',
-        'bg-macos-accent-red': state === 'failed',
-        'bg-macos-text-quaternary': !state || state === 'disconnected',
-      })}
-    />
-  )
+  return <span className="hs-led" data-tone={ledTone(state)} aria-hidden="true" />
 }
 
 export default function TitleBar() {
@@ -57,11 +62,15 @@ export default function TitleBar() {
     setDropdownOpen(false)
   }
 
+  const accountLine = activeAccount
+    ? (activeAccount.displayName?.trim() || activeAccount.username)
+    : 'No account'
+  const tone = ledTone(activeAccount?.registrationState)
+
   return (
-    <div className="relative h-10 flex-shrink-0 app-drag select-none border-b border-macos-separator surface-bar">
-      <div className="flex items-center h-full pl-3 pr-2 gap-2">
-        {/* Traffic lights */}
-        <div className="flex items-center gap-2 app-no-drag flex-shrink-0">
+    <div className="relative h-11 flex-shrink-0 app-drag select-none">
+      <div className="flex items-center h-full pl-2.5 pr-2 gap-2">
+        <div className="flex items-center gap-1.5 app-no-drag flex-shrink-0">
           <button
             onClick={() => window.electronAPI.window.close()}
             className="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-110 transition-all flex items-center justify-center group"
@@ -79,34 +88,31 @@ export default function TitleBar() {
           <div className="w-3 h-3 rounded-full bg-[#28c840] opacity-40" />
         </div>
 
-        {/* Brand mark */}
-        <div className="flex-shrink-0 ml-1">
-          <Logo size={18} />
-        </div>
-
-        {/* Account selector */}
-        <div className="flex-1 min-w-0 app-no-drag relative ml-1" ref={dropdownRef}>
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="flex-shrink-0">
+            <Logo size={28} />
+          </div>
+          <div className="min-w-0 flex-1 app-no-drag relative" ref={dropdownRef}>
           <button
             onClick={() => setDropdownOpen((o) => !o)}
-            className="w-full flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-macos-bg-tertiary transition-colors"
+            className="flex flex-col items-start gap-1 min-w-0 py-0.5 rounded"
+            aria-label="Choose account"
           >
-            <StatusDot state={activeAccount?.registrationState} />
-            <span className="text-xs font-medium text-macos-text-primary truncate flex-1 text-left">
-              {activeAccount
-                ? (activeAccount.displayName?.trim() || `${activeAccount.username}@${activeAccount.domain}`)
-                : 'No account'}
+            <span className="hs-brand">Zarsip</span>
+            <span className="hs-acct flex items-center gap-1 max-w-full">
+              <span className="truncate">{accountLine} · SIP</span>
+              {enabledAccounts.length > 1 && (
+                <ChevronDown
+                  size={9}
+                  className={clsx('transition-transform flex-shrink-0', dropdownOpen && 'rotate-180')}
+                />
+              )}
             </span>
-            {enabledAccounts.length > 1 && (
-              <ChevronDown
-                size={10}
-                className={clsx('text-macos-text-tertiary transition-transform flex-shrink-0', dropdownOpen && 'rotate-180')}
-              />
-            )}
           </button>
 
           {/* Account dropdown */}
           {dropdownOpen && enabledAccounts.length > 0 && (
-            <div className="absolute top-full left-0 right-0 z-50 mt-1 rounded-macos-lg shadow-macos-lg border border-macos-separator overflow-hidden animate-slide-down surface-panel">
+            <div className="absolute top-full left-0 z-50 mt-1 w-56 rounded-macos-lg shadow-macos-lg border border-macos-separator overflow-hidden animate-slide-down surface-panel">
               {enabledAccounts.map((acc) => (
                 <button
                   key={acc.id}
@@ -114,7 +120,7 @@ export default function TitleBar() {
                   className={clsx(
                     'w-full flex items-center gap-1.5 px-2 py-1.5 text-left transition-colors',
                     acc.id === activeAccount?.id
-                      ? 'bg-macos-accent-blue bg-opacity-20'
+                      ? 'bg-macos-accent-green/20'
                       : 'hover:bg-macos-bg-tertiary'
                   )}
                 >
@@ -128,7 +134,7 @@ export default function TitleBar() {
                     </div>
                   </div>
                   {acc.id === activeAccount?.id && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-macos-accent-blue flex-shrink-0" />
+                    <div className="hs-led flex-shrink-0" data-tone="on" />
                   )}
                 </button>
               ))}
@@ -148,7 +154,7 @@ export default function TitleBar() {
                     }}
                     className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:bg-macos-bg-tertiary transition-colors"
                   >
-                    <RefreshCw size={10} className="text-macos-accent-blue flex-shrink-0" />
+                    <RefreshCw size={10} className="text-macos-accent-green flex-shrink-0" />
                     <span className="text-xs text-macos-text-primary">Reconnect</span>
                   </button>
                 )}
@@ -156,31 +162,36 @@ export default function TitleBar() {
                   onClick={() => { setShowAddAccountModal(true); setDropdownOpen(false) }}
                   className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left hover:bg-macos-bg-tertiary transition-colors"
                 >
-                  <Plus size={10} className="text-macos-accent-blue flex-shrink-0" />
-                  <span className="text-xs text-macos-accent-blue">Add account</span>
+                  <Plus size={10} className="text-macos-accent-green flex-shrink-0" />
+                  <span className="text-xs text-[#8bd0aa]">Add account</span>
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Action buttons */}
+        <div className="hs-reg app-no-drag flex-shrink-0" data-tone={tone}>
+          <StatusDot state={activeAccount?.registrationState} />
+          <span className="hs-reg-label">{ledLabel(activeAccount?.registrationState)}</span>
+        </div>
+
         <div className="flex items-center gap-0.5 app-no-drag flex-shrink-0">
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="p-1 rounded hover:bg-macos-bg-tertiary transition-colors text-macos-text-tertiary hover:text-macos-text-primary"
+            className="p-1 rounded hover:bg-black/25 transition-colors text-[#9aa19b] hover:text-[#e9ebe7]"
             title="Settings"
           >
             <Settings size={13} />
           </button>
           <button
             onClick={() => setShowAddAccountModal(true)}
-            className="p-1 rounded hover:bg-macos-bg-tertiary transition-colors text-macos-text-tertiary hover:text-macos-accent-blue"
+            className="p-1 rounded hover:bg-black/25 transition-colors text-[#9aa19b] hover:text-[#8bd0aa]"
             title="Add account"
           >
             <Plus size={13} />
           </button>
         </div>
+      </div>
       </div>
     </div>
   )

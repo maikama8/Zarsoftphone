@@ -69,7 +69,7 @@ export default function CompactSettings() {
               className={clsx(
                 'flex-1 py-1.5 text-[11px] capitalize transition-colors',
                 tab === t
-                  ? 'text-macos-accent-blue border-b-2 border-macos-accent-blue'
+                  ? 'text-macos-accent-green border-b-2 border-macos-accent-green'
                   : 'text-macos-text-tertiary hover:text-macos-text-secondary'
               )}
             >
@@ -101,7 +101,7 @@ export default function CompactSettings() {
                           {acc.displayName}
                         </span>
                         {acc.isDefault && (
-                          <span className="text-[9px] text-macos-accent-blue bg-macos-accent-blue bg-opacity-15 px-1 rounded">default</span>
+                          <span className="text-[9px] text-macos-accent-green bg-macos-accent-green bg-opacity-15 px-1 rounded">default</span>
                         )}
                       </div>
                       <div className="text-[10px] text-macos-text-quaternary truncate ml-3">
@@ -122,7 +122,7 @@ export default function CompactSettings() {
                     </button>
                     <button
                       onClick={() => handleEditAccount(acc)}
-                      className="p-1 rounded text-macos-text-quaternary hover:text-macos-accent-blue hover:bg-macos-bg-tertiary transition-colors flex-shrink-0"
+                      className="p-1 rounded text-macos-text-quaternary hover:text-macos-accent-green hover:bg-macos-bg-tertiary transition-colors flex-shrink-0"
                       title="Edit"
                     >
                       <Edit size={12} />
@@ -139,7 +139,7 @@ export default function CompactSettings() {
               )}
               <button
                 onClick={() => { setShowSettingsModal(false); setShowAddAccountModal(true) }}
-                className="w-full py-1.5 text-[11px] text-macos-accent-blue border border-dashed border-macos-accent-blue border-opacity-40 rounded hover:bg-macos-accent-blue hover:bg-opacity-10 transition-colors"
+                className="w-full py-1.5 text-[11px] text-macos-accent-green border border-dashed border-macos-accent-green border-opacity-40 rounded hover:bg-macos-accent-green hover:bg-opacity-10 transition-colors"
               >
                 + Add account
               </button>
@@ -156,7 +156,7 @@ export default function CompactSettings() {
                     max={100}
                     value={settings.audio.ringtoneVolume}
                     onChange={(e) => updateSettings({ audio: { ...settings.audio, ringtoneVolume: Number(e.target.value) } })}
-                    className="flex-1 accent-macos-accent-blue"
+                    className="flex-1 accent-macos-accent-green"
                   />
                   <span className="text-[11px] text-macos-text-tertiary w-6 text-right">{settings.audio.ringtoneVolume}</span>
                 </div>
@@ -233,7 +233,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       onClick={() => onChange(!on)}
       className={clsx(
         'relative w-8 h-4 rounded-full transition-colors',
-        on ? 'bg-macos-accent-blue' : 'bg-macos-bg-tertiary'
+        on ? 'bg-macos-accent-green' : 'bg-macos-bg-tertiary'
       )}
     >
       <span

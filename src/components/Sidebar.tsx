@@ -21,7 +21,7 @@ export default function Sidebar() {
   const defaultAccount = enabledAccounts.find(a => a.isDefault) || enabledAccounts[0]
 
   const getRegistrationStatus = (account: any) => {
-    if (!account) return { color: 'bg-gray-500', label: 'No Account' }
+    if (!account) return { color: 'bg-macos-text-quaternary', label: 'No Account' }
     if (account.registrationState === 'registered') {
       return { color: 'bg-macos-accent-green', label: 'Online' }
     }
@@ -35,8 +35,8 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="p-6 border-b border-macos-separator">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-macos-lg bg-gradient-to-br from-[#0A84FF] to-[#0051D5] flex items-center justify-center shadow-lg">
-            <Phone size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-[7px] flex items-center justify-center" style={{ background: 'linear-gradient(180deg, #34383d, #272a2e)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.11)' }}>
+            <Phone size={18} className="text-[#cbd4cd]" />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-macos-text-primary">Zarsip</h1>
@@ -141,7 +141,7 @@ export default function Sidebar() {
               className={clsx(
                 'w-full flex items-center space-x-3 px-4 py-2.5 rounded-macos transition-all app-no-drag',
                 isActive
-                  ? 'bg-macos-accent-blue text-white shadow-lg'
+                  ? 'bg-macos-accent-green text-[#f1fff6]'
                   : 'text-macos-text-secondary hover:bg-macos-bg-tertiary hover:text-macos-text-primary'
               )}
             >

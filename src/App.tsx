@@ -197,7 +197,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-    <div className="flex flex-col h-screen bg-macos-bg-primary text-macos-text-primary overflow-hidden relative">
+    <div className="hs-shell flex flex-col h-screen overflow-hidden relative">
       {/* Compact header */}
       <TitleBar />
 
@@ -210,32 +210,27 @@ export default function App() {
       </div>
 
       {/* Bottom nav — always visible */}
-      <div className="flex flex-shrink-0 items-center gap-1 px-1.5 py-1.5 border-t border-macos-separator surface-bar">
+      <div className="hs-nav flex flex-shrink-0 items-center gap-1 px-2 py-1">
         {[{ id: null as Panel, icon: Phone, label: 'Dialer' }, ...navItems].map(({ id, icon: Icon, label }) => {
           const isActive = activePanel === id
           return (
             <button
               key={label}
               onClick={() => (id === null ? goDialer() : togglePanel(id))}
-              className={clsx(
-                'nav-item rounded-macos-lg',
-                isActive
-                  ? 'text-white brand-gradient shadow-brand-sm'
-                  : 'text-macos-text-quaternary hover:text-macos-text-secondary hover:bg-macos-bg-tertiary/60'
-              )}
+              className={clsx('nav-item', isActive && 'is-on')}
             >
               <div className="relative">
-                <Icon size={16} strokeWidth={isActive ? 2.4 : 2} />
+                <Icon size={14} strokeWidth={isActive ? 2.4 : 2} />
                 {id === 'messages' && unreadMessages > 0 && (
                   <span className={clsx(
                     'absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full flex items-center justify-center text-[8px] font-bold leading-none',
-                    isActive ? 'bg-white text-macos-accent-blue' : 'bg-macos-accent-red text-white'
+                    isActive ? 'hs-count-on' : 'hs-count'
                   )}>
                     {unreadMessages > 99 ? '99+' : unreadMessages}
                   </span>
                 )}
               </div>
-              <span className="text-[9px] font-medium leading-none">{label}</span>
+              <span className="text-[8px] font-semibold tracking-wide uppercase leading-none">{label}</span>
             </button>
           )
         })}

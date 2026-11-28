@@ -141,7 +141,7 @@ export default function CompactHistory() {
               className={clsx(
                 'relative px-1.5 py-0.5 text-[10px] rounded transition-colors',
                 filter === key
-                  ? 'bg-macos-accent-blue text-white'
+                  ? 'bg-macos-accent-green text-[#f1fff6]'
                   : 'text-macos-text-tertiary hover:text-macos-text-secondary hover:bg-macos-bg-tertiary'
               )}
             >
@@ -150,7 +150,7 @@ export default function CompactHistory() {
                 <span
                   className={clsx(
                     'ml-1 inline-flex items-center justify-center min-w-[13px] h-[13px] px-1 rounded-full text-[8px] font-semibold leading-none',
-                    filter === key ? 'bg-white/25 text-white' : 'bg-macos-accent-red text-white'
+                    filter === key ? 'bg-black/25 text-[#f1fff6]' : 'hs-count'
                   )}
                 >
                   {badge}
@@ -166,7 +166,7 @@ export default function CompactHistory() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search…"
-            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-5 pr-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-macos-accent-blue border border-transparent"
+            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-5 pr-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-macos-accent-green border border-transparent"
           />
         </div>
         {callHistory.length > 0 && (
@@ -226,10 +226,10 @@ function HistoryRow({ group, onCall, onDelete }: { group: CallGroup; onCall: () 
 
   const Icon = missed ? PhoneMissed : incoming ? PhoneIncoming : PhoneOutgoing
   const accent = missed
-    ? { text: 'text-macos-accent-red', bg: 'bg-macos-accent-red' }
+    ? { text: 'text-macos-accent-orange', bg: 'bg-macos-accent-orange' }
     : incoming
     ? { text: 'text-macos-accent-green', bg: 'bg-macos-accent-green' }
-    : { text: 'text-macos-accent-blue', bg: 'bg-macos-accent-blue' }
+    : { text: 'text-macos-text-secondary', bg: 'bg-macos-text-quaternary' }
 
   const title = call.name || call.number
   const initial = (call.name?.trim()?.[0] || call.number.replace(/\D/g, '')[0] || '#').toUpperCase()
@@ -253,7 +253,7 @@ function HistoryRow({ group, onCall, onDelete }: { group: CallGroup; onCall: () 
       {/* Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1 leading-tight">
-          <span className={clsx('text-[12px] font-medium truncate', missed ? 'text-macos-accent-red' : 'text-macos-text-primary')}>
+          <span className={clsx('text-[12px] font-medium truncate', missed ? 'text-macos-accent-orange' : 'text-macos-text-primary')}>
             {title}
           </span>
           {count > 1 && <span className={clsx('text-[10px] font-medium flex-shrink-0', accent.text)}>({count})</span>}

@@ -42,12 +42,12 @@ export default function History() {
 
   const getCallIcon = (call: CallHistory) => {
     if (call.status === 'missed') {
-      return { Icon: PhoneMissed, color: 'text-macos-accent-red' }
+      return { Icon: PhoneMissed, color: 'text-macos-accent-orange' }
     }
     if (call.direction === 'incoming') {
       return { Icon: PhoneIncoming, color: 'text-macos-accent-green' }
     }
-    return { Icon: PhoneOutgoing, color: 'text-macos-accent-blue' }
+    return { Icon: PhoneOutgoing, color: 'text-macos-text-secondary' }
   }
 
   return (
@@ -77,7 +77,7 @@ export default function History() {
               className={clsx(
                 'px-4 py-2 rounded-macos capitalize transition-all text-sm font-medium',
                 filter === f
-                  ? 'bg-macos-accent-blue text-white'
+                  ? 'bg-macos-accent-green text-[#f1fff6]'
                   : 'glass-effect-light text-macos-text-secondary hover:text-macos-text-primary'
               )}
             >

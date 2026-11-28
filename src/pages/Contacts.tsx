@@ -88,7 +88,7 @@ export default function Contacts() {
   const ContactCard = ({ contact }: { contact: Contact }) => (
     <div className="card-macos group hover:bg-macos-bg-tertiary transition-all">
       <div className="flex items-center space-x-4">
-        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-macos-accent-blue to-blue-600 flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-[10px] flex items-center justify-center flex-shrink-0" style={{ background: 'linear-gradient(180deg, #34383d, #23262a)' }}>
           <span className="text-lg font-semibold text-white">
             {contact.name.charAt(0).toUpperCase()}
           </span>
@@ -182,7 +182,7 @@ export default function Contacts() {
             <p className="text-macos-text-tertiary mb-2">No contacts found</p>
             <button
               onClick={() => handleOpenModal()}
-              className="text-sm text-macos-accent-blue hover:text-opacity-80 transition-colors"
+              className="text-sm text-[#8bd0aa] hover:text-[#e3f0e6] transition-colors"
             >
               Add your first contact
             </button>

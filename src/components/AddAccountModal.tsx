@@ -311,7 +311,7 @@ export default function AddAccountModal() {
             className={clsx(
               'flex-1 py-1.5 text-xs rounded font-medium transition-colors',
               canSave && !saving
-                ? 'bg-macos-accent-blue hover:bg-opacity-90 text-white'
+                ? 'bg-macos-accent-green hover:brightness-110 text-[#f1fff6]'
                 : 'bg-macos-bg-tertiary text-macos-text-quaternary cursor-not-allowed'
             )}
           >

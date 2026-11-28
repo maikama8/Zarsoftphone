@@ -1,44 +1,30 @@
-/**
- * Zarsip brand mark — a compact "Z" fused with a call/signal motif.
- * Mirrors the desktop app icon so in-window branding stays consistent.
- */
-export default function Logo({ size = 18 }: { size?: number }) {
-  const id = 'zarsipLogoGrad'
+/** Graphite handset badge used in the title rail. */
+export default function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 28 28"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Zarsip"
       role="img"
     >
+      <rect width="28" height="28" rx="7" fill="#272a2e" />
+      <rect width="28" height="28" rx="7" fill="url(#zarsipBadge)" />
+      <path
+        d="M9.2 7.4h2.1l1.1 2.8-1.4 1a8 8 0 0 0 4.1 4.1l1-1.4 2.8 1.1v2.1a1.7 1.7 0 0 1-1.8 1.7A11.7 11.7 0 0 1 7.5 9.2 1.7 1.7 0 0 1 9.2 7.4Z"
+        stroke="#cbd4cd"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
       <defs>
-        <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0A84FF" />
-          <stop offset="100%" stopColor="#0051D5" />
+        <linearGradient id="zarsipBadge" x1="14" y1="0" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#34383d" />
+          <stop offset="1" stopColor="#272a2e" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="15" fill={`url(#${id})`} />
-      {/* Signal wave */}
-      <path
-        d="M 49 21 Q 54 25 49 29"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      {/* Bold Z (round caps read like handset terminals) */}
-      <polyline
-        points="19,23 45,23 19,43 45,43"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }

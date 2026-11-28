@@ -21,19 +21,19 @@ export default function Dashboard() {
       label: 'Total Calls Today',
       value: todayCalls.length,
       icon: Phone,
-      color: 'from-blue-500 to-blue-600',
+      color: 'from-[#2f9163] to-[#237a53]',
     },
     {
       label: 'Contacts',
       value: contacts.length,
       icon: Users,
-      color: 'from-green-500 to-green-600',
+      color: 'from-[#3f8f63] to-[#17462e]',
     },
     {
       label: 'Call Duration',
       value: `${Math.floor(todayCalls.reduce((acc, call) => acc + call.duration, 0) / 60)}m`,
       icon: Clock,
-      color: 'from-purple-500 to-purple-600',
+      color: 'from-[#c9953f] to-[#8a6424]',
     },
   ]
 
@@ -44,9 +44,9 @@ export default function Dashboard() {
   }
 
   const getCallIconColor = (call: any) => {
-    if (call.status === 'missed') return 'text-macos-accent-red'
+    if (call.status === 'missed') return 'text-macos-accent-orange'
     if (call.direction === 'incoming') return 'text-macos-accent-green'
-    return 'text-macos-accent-blue'
+    return 'text-macos-text-secondary'
   }
 
   const formatTime = (timestamp: number) => {
@@ -75,7 +75,7 @@ export default function Dashboard() {
           <div className="card-macos mb-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-macos-accent-blue to-blue-600 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-[10px] flex items-center justify-center" style={{ background: 'linear-gradient(180deg, #34383d, #1c1f23)' }}>
                   <span className="text-xl font-semibold text-white">
                     {defaultAccount.displayName.charAt(0).toUpperCase()}
                   </span>
@@ -130,8 +130,8 @@ export default function Dashboard() {
             onClick={() => setCurrentPage('dialer')}
             className="card-macos hover:bg-macos-bg-tertiary transition-all p-6 text-left group"
           >
-            <div className="w-12 h-12 rounded-macos-lg bg-macos-accent-blue bg-opacity-20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-              <Phone size={24} className="text-macos-accent-blue" />
+            <div className="w-12 h-12 rounded-macos-lg bg-macos-accent-green/20 flex items-center justify-center mb-4">
+              <Phone size={24} className="text-[#8bd0aa]" />
             </div>
             <h3 className="text-lg font-medium text-macos-text-primary mb-1">Make a Call</h3>
             <p className="text-sm text-macos-text-tertiary">Open the dialer</p>
@@ -155,7 +155,7 @@ export default function Dashboard() {
             <h2 className="text-xl font-semibold text-macos-text-primary">Recent Calls</h2>
             <button
               onClick={() => setCurrentPage('history')}
-              className="text-sm text-macos-accent-blue hover:text-opacity-80 transition-colors"
+              className="text-sm text-[#8bd0aa] hover:text-[#e3f0e6] transition-colors"
             >
               View All
             </button>

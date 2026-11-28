@@ -180,12 +180,12 @@ export default function CompactMessages() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search messages…"
-            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-6 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-macos-accent-blue border border-transparent"
+            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-6 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-macos-accent-green border border-transparent"
           />
         </div>
         <button
           onClick={() => { setComposingNew(true); setNewPeer('') }}
-          className="p-1 rounded bg-macos-bg-tertiary hover:bg-macos-accent-blue hover:text-white text-macos-text-tertiary transition-colors"
+          className="p-1 rounded bg-macos-bg-tertiary hover:bg-macos-accent-green hover:text-[#f1fff6] text-macos-text-tertiary transition-colors"
           title="New message"
         >
           <Plus size={12} />
@@ -198,7 +198,7 @@ export default function CompactMessages() {
             <MessageSquare size={28} strokeWidth={1.5} className="opacity-40" />
             <div className="text-[11px]">{search ? 'No matches' : 'No messages yet'}</div>
             {!search && (
-              <button onClick={() => setComposingNew(true)} className="text-[11px] text-macos-accent-blue hover:underline">
+              <button onClick={() => setComposingNew(true)} className="text-[11px] text-[#8bd0aa] hover:underline">
                 Start a conversation
               </button>
             )}
@@ -349,7 +349,7 @@ function MessageThread({
           placeholder={canSend ? 'Message…' : 'No account available'}
           disabled={!canSend}
           rows={1}
-          className="flex-1 resize-none max-h-20 bg-macos-bg-tertiary text-[12px] text-macos-text-primary rounded-macos px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-macos-accent-blue border border-transparent disabled:opacity-50 custom-scrollbar"
+          className="flex-1 resize-none max-h-20 bg-macos-bg-tertiary text-[12px] text-macos-text-primary rounded-macos px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-macos-accent-green border border-transparent disabled:opacity-50 custom-scrollbar"
         />
         <button
           onClick={submit}

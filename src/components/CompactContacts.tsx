@@ -102,12 +102,12 @@ export default function CompactContacts() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search contacts…"
-            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-6 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-macos-accent-blue border border-transparent"
+            className="w-full bg-macos-bg-tertiary text-[11px] text-macos-text-primary rounded pl-6 pr-2 py-1 focus:outline-none focus:ring-1 focus:ring-macos-accent-green border border-transparent"
           />
         </div>
         <button
           onClick={() => openModal()}
-          className="p-1 rounded bg-macos-bg-tertiary hover:bg-macos-accent-blue hover:text-white text-macos-text-tertiary transition-colors"
+          className="p-1 rounded bg-macos-bg-tertiary hover:bg-macos-accent-green hover:text-[#f1fff6] text-macos-text-tertiary transition-colors"
           title="Add contact"
         >
           <Plus size={12} />
@@ -179,7 +179,7 @@ export default function CompactContacts() {
                 className={clsx(
                   'flex-1 py-1.5 text-xs rounded font-medium transition-colors',
                   form.name && form.sipNumber
-                    ? 'bg-macos-accent-blue hover:bg-opacity-90 text-white'
+                    ? 'bg-macos-accent-green hover:brightness-110 text-[#f1fff6]'
                     : 'bg-macos-bg-tertiary text-macos-text-quaternary cursor-not-allowed'
                 )}
               >

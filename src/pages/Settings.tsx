@@ -39,7 +39,7 @@ export default function Settings() {
         <h1 className="text-2xl font-bold mb-6">Settings</h1>
 
         {/* General Settings */}
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-macos-bg-secondary border border-macos-separator rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">General</h2>
           
           <div className="space-y-4">
@@ -98,7 +98,7 @@ export default function Settings() {
         </div>
 
         {/* Audio Settings */}
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-macos-bg-secondary border border-macos-separator rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Audio</h2>
           
           <div className="space-y-4">
@@ -110,7 +110,7 @@ export default function Settings() {
                   ...localSettings,
                   audio: { ...localSettings.audio, inputDeviceId: e.target.value }
                 })}
-                className="w-full bg-gray-700 text-white px-3 py-2 rounded border border-gray-600 focus:outline-none focus:border-primary-600"
+                className="w-full bg-macos-bg-tertiary text-macos-text-primary px-3 py-2 rounded border border-macos-separator focus:outline-none focus:border-macos-accent-green"
               >
                 <option value="">Default</option>
                 {inputDevices.map((device) => (
@@ -129,7 +129,7 @@ export default function Settings() {
                   ...localSettings,
                   audio: { ...localSettings.audio, outputDeviceId: e.target.value }
                 })}
-                className="w-full bg-gray-700 text-white px-3 py-2 rounded border border-gray-600 focus:outline-none focus:border-primary-600"
+                className="w-full bg-macos-bg-tertiary text-macos-text-primary px-3 py-2 rounded border border-macos-separator focus:outline-none focus:border-macos-accent-green"
               >
                 <option value="">Default</option>
                 {outputDevices.map((device) => (
@@ -160,7 +160,7 @@ export default function Settings() {
         </div>
 
         {/* Notification Settings */}
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-macos-bg-secondary border border-macos-separator rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Notifications</h2>
           
           <div className="space-y-4">
@@ -193,7 +193,7 @@ export default function Settings() {
         </div>
 
         {/* Theme Settings */}
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-macos-bg-secondary border border-macos-separator rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Appearance</h2>
           
           <div>
@@ -204,7 +204,7 @@ export default function Settings() {
                 ...localSettings,
                 theme: e.target.value as 'dark' | 'light'
               })}
-              className="w-full bg-gray-700 text-white px-3 py-2 rounded border border-gray-600 focus:outline-none focus:border-primary-600"
+              className="w-full bg-macos-bg-tertiary text-macos-text-primary px-3 py-2 rounded border border-macos-separator focus:outline-none focus:border-macos-accent-green"
             >
               <option value="dark">Dark</option>
               <option value="light">Light</option>
@@ -215,7 +215,7 @@ export default function Settings() {
         {/* Save Button */}
         <button
           onClick={handleSave}
-          className="w-full bg-primary-600 hover:bg-primary-700 text-white py-3 rounded-lg transition-colors"
+          className="w-full bg-macos-accent-green hover:brightness-110 text-white py-3 rounded-lg transition-colors"
         >
           Save Settings
         </button>

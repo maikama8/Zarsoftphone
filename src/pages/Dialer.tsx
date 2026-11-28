@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Phone, PhoneOff, Mic, MicOff, Pause, Play, Grid3x3, Delete, PhoneForwarded } from 'lucide-react'
+import { useEffect, useCallback } from 'react'
+import { Phone, PhoneOff, Mic, MicOff, Pause, Play, Delete, PhoneForwarded, CornerUpLeft } from 'lucide-react'
 import { useStore } from '../store'
 import { sipService } from '../services/sip/SipService'
 import clsx from 'clsx'
@@ -25,6 +25,17 @@ function formatDuration(seconds: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+function formatAgo(ts: number) {
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000))
+  if (s < 60) return 'Just now'
+  const m = Math.floor(s / 60)
+  if (m < 60) return m === 1 ? '1 min ago' : `${m} min ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return h === 1 ? '1h ago' : `${h}h ago`
+  const d = Math.floor(h / 24)
+  return d === 1 ? '1d ago' : `${d}d ago`
+}
+
 export default function Dialer() {
   const dialNumber = useStore((s) => s.dialNumber)
   const setDialNumber = useStore((s) => s.setDialNumber)
@@ -33,16 +44,22 @@ export default function Dialer() {
   const updateCallState = useStore((s) => s.updateCallState)
   const accounts = useStore((s) => s.accounts)
   const selectedAccountId = useStore((s) => s.selectedAccountId)
-
-  // Only shown during an active call, lets user send DTMF
-  const [showDtmfPad, setShowDtmfPad] = useState(false)
+  const contacts = useStore((s) => s.contacts)
+  const callHistory = useStore((s) => s.callHistory)
 
   const activeAccount =
     accounts.find((a) => a.id === selectedAccountId && a.isEnabled) ||
     accounts.find((a) => a.isDefault && a.isEnabled) ||
     accounts.find((a) => a.isEnabled)
 
-  // Call timer
+  const speedDial = [...contacts]
+    .sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite) || a.name.localeCompare(b.name))
+    .slice(0, 3)
+
+  const missed = [...callHistory]
+    .filter((c) => c.status === 'missed')
+    .sort((a, b) => b.timestamp - a.timestamp)[0]
+
   useEffect(() => {
     if (activeCall?.state === 'active' && activeCall.startTime) {
       const interval = setInterval(() => {
@@ -55,22 +72,10 @@ export default function Dialer() {
   const handleDigit = useCallback((digit: string) => {
     if (activeCall?.state === 'active') {
       sipService.sendDTMF(digit)
-    } else {
+    } else if (!activeCall) {
       setDialNumber(dialNumber + digit)
     }
   }, [activeCall, dialNumber, setDialNumber])
-
-  // Keyboard support
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return
-      if ('0123456789*#'.includes(e.key)) handleDigit(e.key)
-      if (e.key === 'Backspace') setDialNumber(dialNumber.slice(0, -1))
-      if (e.key === 'Enter' && !activeCall && dialNumber) handleCall()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [handleDigit, dialNumber, activeCall])
 
   const handleCall = async () => {
     if (!activeAccount || !dialNumber) return
@@ -94,12 +99,20 @@ export default function Dialer() {
   const handleHangup = async () => {
     if (!activeCall) return
     await sipService.hangup()
-    // History is saved by App.tsx's onCallState('ended') handler for both
-    // native and WebSocket calls, covering remote-hangup too.
     setActiveCall(null)
     setDialNumber('')
-    setShowDtmfPad(false)
   }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if ('0123456789*#'.includes(e.key)) handleDigit(e.key)
+      if (e.key === 'Backspace' && !activeCall) setDialNumber(dialNumber.slice(0, -1))
+      if (e.key === 'Enter' && !activeCall && dialNumber) handleCall()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [handleDigit, dialNumber, activeCall, activeAccount?.id])
 
   const handleMute = async () => {
     if (!activeCall) return
@@ -113,181 +126,181 @@ export default function Dialer() {
     else                   { await sipService.hold();   updateCallState({ isHeld: true  }) }
   }
 
-  // ── Active call ─────────────────────────────────────────────────────────────
-  if (activeCall) {
-    const name = activeCall.remoteName || activeCall.remoteNumber
-    const ringing = activeCall.state === 'connecting' || activeCall.state === 'ringing'
-    return (
-      <div className="flex flex-col h-full">
-        {/* Caller hero */}
-        <div className="flex flex-col items-center justify-center gap-3 pt-6 pb-4 px-4 flex-shrink-0">
-          <div className="relative">
-            {ringing && (
-              <span className="absolute inset-0 rounded-full brand-gradient opacity-30 animate-pulse-ring" />
-            )}
-            <div className="relative w-20 h-20 rounded-full brand-gradient flex items-center justify-center shadow-brand ring-1 ring-white/10">
-              <span className="text-2xl font-semibold text-white">{name.charAt(0).toUpperCase()}</span>
-            </div>
-          </div>
-          <div className="text-center">
-            <div className="text-base font-semibold text-macos-text-primary truncate max-w-[280px]">{name}</div>
-            <div className="mt-1 flex items-center justify-center gap-2 h-4">
-              {activeCall.state === 'connecting' && (
-                <span className="text-xs text-macos-text-tertiary animate-pulse">Connecting…</span>
-              )}
-              {activeCall.state === 'ringing' && (
-                <span className="text-xs text-macos-text-tertiary animate-pulse">Ringing…</span>
-              )}
-              {activeCall.state === 'active' && (
-                <>
-                  <span className="text-xs font-mono tabular-nums text-macos-accent-green">
-                    {formatDuration(activeCall.duration)}
-                  </span>
-                  {activeCall.isHeld ? (
-                    <span className="text-[10px] font-semibold text-macos-accent-yellow uppercase tracking-wide">On hold</span>
-                  ) : (
-                    <div className="flex items-end gap-0.5">
-                      {[10, 16, 8, 14, 6].map((h, i) => (
-                        <div key={i} className="w-0.5 bg-macos-accent-green rounded-full animate-pulse"
-                          style={{ height: h, animationDelay: `${i * 0.13}s` }} />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* In-call controls */}
-        <div className="grid grid-cols-4 gap-2 px-4 flex-shrink-0">
-          <CtrlBtn onClick={handleMute} active={activeCall.isMuted} activeColor="bg-macos-accent-red" label={activeCall.isMuted ? 'Unmute' : 'Mute'}>
-            {activeCall.isMuted ? <MicOff size={18} /> : <Mic size={18} />}
-          </CtrlBtn>
-          <CtrlBtn onClick={handleHold} active={activeCall.isHeld} activeColor="bg-macos-accent-yellow" label={activeCall.isHeld ? 'Resume' : 'Hold'}>
-            {activeCall.isHeld ? <Play size={18} /> : <Pause size={18} />}
-          </CtrlBtn>
-          <CtrlBtn onClick={() => setShowDtmfPad((v) => !v)} active={showDtmfPad} label="Keypad">
-            <Grid3x3 size={18} />
-          </CtrlBtn>
-          <CtrlBtn onClick={() => {}} label="Transfer">
-            <PhoneForwarded size={18} />
-          </CtrlBtn>
-        </div>
-
-        {/* DTMF pad or spacer */}
-        {showDtmfPad ? <DialPad onDigit={handleDigit} /> : <div className="flex-1" />}
-
-        {/* End call */}
-        <div className="flex justify-center pb-5 pt-2 flex-shrink-0">
-          <button
-            onClick={handleHangup}
-            className="w-16 h-16 rounded-full bg-macos-accent-red text-white flex items-center justify-center shadow-lg shadow-macos-accent-red/40 hover:brightness-110 active:scale-95 transition-all"
-            title="End call"
-          >
-            <PhoneOff size={24} />
-          </button>
-        </div>
-      </div>
-    )
+  const handleBackspace = () => {
+    if (activeCall) return
+    setDialNumber(dialNumber.slice(0, -1))
   }
 
-  // ── Idle dialer ──────────────────────────────────────────────────────────────
+  const handleMissed = () => {
+    if (!missed || activeCall) return
+    setDialNumber(missed.number)
+  }
+
+  const loadContact = (number: string) => {
+    if (activeCall) return
+    setDialNumber(number)
+  }
+
+  const inCall = Boolean(activeCall)
   const canCall = Boolean(dialNumber && activeAccount)
+  const shownNumber = inCall ? activeCall!.remoteNumber : dialNumber
+
+  let tone: 'ready' | 'live' | 'busy' | 'idle' = 'idle'
+  let stateLabel = 'Offline'
+  if (!inCall) {
+    if (!activeAccount) stateLabel = 'No line'
+    else if (activeAccount.registrationState === 'registering') { tone = 'busy'; stateLabel = 'Registering' }
+    else if (activeAccount.registrationState === 'failed') stateLabel = 'Registration failed'
+    else if (activeAccount.registrationState === 'registered') { tone = 'ready'; stateLabel = 'Ready' }
+    else stateLabel = 'Offline'
+  } else if (activeCall!.state === 'connecting') { tone = 'busy'; stateLabel = 'Connecting' }
+  else if (activeCall!.state === 'ringing') { tone = 'busy'; stateLabel = 'Ringing' }
+  else if (activeCall!.isHeld) { tone = 'busy'; stateLabel = 'On hold' }
+  else if (activeCall!.state === 'active') { tone = 'live'; stateLabel = 'On call' }
+  else stateLabel = activeCall!.state
+
+  if (inCall && activeCall!.remoteName) stateLabel = `${stateLabel} · ${activeCall!.remoteName}`
+
+  const showTimer = activeCall?.state === 'active'
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Number display */}
-      <div className="flex items-center justify-center px-4 pt-5 pb-2 min-h-[64px] flex-shrink-0">
-        <input
-          type="text"
-          value={dialNumber}
-          onChange={(e) => setDialNumber(e.target.value)}
-          placeholder="Enter number"
-          className="w-full bg-transparent text-[28px] font-light tracking-wide text-macos-text-primary text-center focus:outline-none placeholder-macos-text-quaternary"
-        />
-      </div>
-
-      {/* Dialpad */}
-      <DialPad onDigit={handleDigit} />
-
-      {/* Action row: call + backspace */}
-      <div className="grid grid-cols-3 items-center px-4 pb-5 pt-1 flex-shrink-0">
-        <div />
-        <div className="flex justify-center">
+    <div className="flex flex-col h-full min-h-0 gap-1.5 px-2.5 pt-1.5 pb-2">
+      <section className="hs-readout flex-shrink-0" aria-label="Dial display">
+        <div className="hs-readout-line">
+          <span className="hs-dot" data-tone={tone} aria-hidden="true" />
+          <span className="hs-state">{stateLabel}</span>
+          {showTimer && (
+            <span className="hs-timer">· {formatDuration(activeCall!.duration)}</span>
+          )}
           <button
-            onClick={handleCall}
-            disabled={!canCall}
-            className={clsx(
-              'w-16 h-16 rounded-full flex items-center justify-center transition-all',
-              canCall
-                ? 'brand-gradient-green text-white shadow-lg shadow-macos-accent-green/40 hover:brightness-110 active:scale-95'
-                : 'bg-macos-bg-tertiary text-macos-text-quaternary cursor-not-allowed'
-            )}
-            title="Call"
+            type="button"
+            className="hs-bs"
+            onClick={handleBackspace}
+            onDoubleClick={() => { if (!activeCall) setDialNumber('') }}
+            disabled={!dialNumber || inCall}
+            aria-label="Delete last digit"
+            title="Delete last digit"
           >
-            <Phone size={24} />
+            <Delete size={14} />
           </button>
         </div>
-        <div className="flex justify-center">
-          {dialNumber && (
-            <button
-              onClick={() => setDialNumber(dialNumber.slice(0, -1))}
-              onDoubleClick={() => setDialNumber('')}
-              className="p-3 rounded-full text-macos-text-tertiary hover:text-macos-text-primary hover:bg-macos-bg-tertiary/60 active:scale-90 transition-all"
-              title="Backspace (double-click to clear)"
-            >
-              <Delete size={22} />
-            </button>
-          )}
+        {inCall ? (
+          <p className={clsx('hs-number', !shownNumber && 'is-empty')}>{shownNumber || '—'}</p>
+        ) : (
+          <input
+            type="text"
+            value={dialNumber}
+            onChange={(e) => setDialNumber(e.target.value)}
+            placeholder="Number"
+            aria-label="Dialed number"
+            className="hs-number"
+          />
+        )}
+      </section>
+
+      {missed && (
+        <button
+          type="button"
+          className="hs-missed flex-shrink-0"
+          onClick={handleMissed}
+          disabled={inCall}
+          aria-label={`Missed call from ${missed.name ? `${missed.name}, ` : ''}${missed.number}, ${formatAgo(missed.timestamp)}. Load this number.`}
+        >
+          <span className="hs-miss-dot" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="hs-miss-title">{missed.name ? `Missed · ${missed.name}` : 'Missed call'}</span>
+            <span className="hs-miss-num">{missed.number}</span>
+          </span>
+          <span className="hs-miss-time">{formatAgo(missed.timestamp)}</span>
+          <CornerUpLeft size={13} className="text-[#7f8881]" aria-hidden="true" />
+        </button>
+      )}
+
+      <section className="flex flex-col gap-1.5 flex-shrink-0" aria-label="Speed dial">
+        <div className="hs-speed-head">
+          <span className="hs-micro">Speed dial</span>
+          <span className="hs-micro hs-micro-hint">Loads to dial</span>
         </div>
+        {speedDial.length === 0 ? (
+          <p className="hs-empty">No contacts yet</p>
+        ) : (
+          <div className="hs-speed-row">
+            {speedDial.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className="hs-contact"
+                disabled={inCall}
+                onClick={() => loadContact(c.sipNumber)}
+                aria-label={`Load ${c.name}, ${c.sipNumber}`}
+              >
+                <span className="hs-contact-name">{c.name}</span>
+                <span className="hs-contact-sub">{c.sipNumber}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="hs-pad" role="group" aria-label="Dial pad">
+        {PAD_BUTTONS.map((btn) => (
+          <button
+            key={btn.digit}
+            type="button"
+            className="hs-key"
+            onClick={() => handleDigit(btn.digit)}
+            aria-label={btn.sub ? `${btn.digit}, ${btn.sub}` : btn.digit}
+          >
+            <span className="hs-digit">{btn.digit}</span>
+            <span className="hs-legend">{btn.sub || '\u00a0'}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="hs-dock" role="group" aria-label="Call controls">
+        <button
+          type="button"
+          className="hs-dock-key"
+          onClick={handleMute}
+          disabled={!inCall}
+          aria-pressed={Boolean(activeCall?.isMuted)}
+          aria-label={activeCall?.isMuted ? 'Unmute' : 'Mute'}
+        >
+          {activeCall?.isMuted ? <MicOff size={16} /> : <Mic size={16} />}
+          <span className="hs-dock-label">{activeCall?.isMuted ? 'Unmute' : 'Mute'}</span>
+        </button>
+        <button
+          type="button"
+          className="hs-dock-key"
+          onClick={handleHold}
+          disabled={!inCall}
+          aria-pressed={Boolean(activeCall?.isHeld)}
+          aria-label={activeCall?.isHeld ? 'Resume' : 'Hold'}
+        >
+          {activeCall?.isHeld ? <Play size={16} /> : <Pause size={16} />}
+          <span className="hs-dock-label">{activeCall?.isHeld ? 'Resume' : 'Hold'}</span>
+        </button>
+        <button
+          type="button"
+          className="hs-dock-key"
+          onClick={() => {}}
+          disabled={!inCall}
+          aria-label="Transfer"
+        >
+          <PhoneForwarded size={16} />
+          <span className="hs-dock-label">Transfer</span>
+        </button>
+        <button
+          type="button"
+          className={clsx('hs-dock-key is-call', inCall && 'is-hangup')}
+          onClick={inCall ? handleHangup : handleCall}
+          disabled={!inCall && !canCall}
+          aria-label={inCall ? 'End call' : 'Call'}
+        >
+          {inCall ? <PhoneOff size={18} /> : <Phone size={18} />}
+          <span className="hs-dock-label">{inCall ? 'End' : 'Call'}</span>
+        </button>
       </div>
     </div>
-  )
-}
-
-// ── Shared sub-components ────────────────────────────────────────────────────
-
-function DialPad({ onDigit }: { onDigit: (d: string) => void }) {
-  return (
-    <div className="flex-1 grid grid-cols-3 gap-1.5 px-5 py-2 place-items-center content-center min-h-0">
-      {PAD_BUTTONS.map((btn) => (
-        <button
-          key={btn.digit}
-          onClick={() => onDigit(btn.digit)}
-          className="dialpad-key w-full aspect-square max-w-[60px] max-h-[60px]"
-        >
-          <span className="text-2xl font-light text-macos-text-primary leading-none">{btn.digit}</span>
-          {btn.sub && (
-            <span className="text-[8px] text-macos-text-quaternary mt-0.5 leading-none tracking-[0.15em] font-medium">{btn.sub}</span>
-          )}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function CtrlBtn({
-  onClick, children, active = false, activeColor = 'bg-macos-bg-tertiary', label,
-}: {
-  onClick: () => void
-  children: React.ReactNode
-  active?: boolean
-  activeColor?: string
-  label?: string
-}) {
-  return (
-    <button onClick={onClick} className="flex flex-col items-center gap-1 group">
-      <span
-        className={clsx(
-          'w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-95',
-          active
-            ? `${activeColor} text-white`
-            : 'bg-macos-bg-tertiary/70 text-macos-text-secondary group-hover:bg-macos-bg-tertiary group-hover:text-macos-text-primary'
-        )}
-      >
-        {children}
-      </span>
-      {label && <span className="text-[9px] text-macos-text-tertiary leading-none">{label}</span>}
-    </button>
   )
 }

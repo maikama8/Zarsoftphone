@@ -67,7 +67,7 @@ function createWindow() {
     transparent: false,
     vibrancy: undefined,
     visualEffectState: undefined,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: '#1c1f23',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
